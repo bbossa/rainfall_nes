@@ -2498,7 +2498,7 @@ title_credit:
 game_credit:
 .byte $E0,$E1,$E4,$E5,0	; JP: 豪雨 (haut)
 credit_1:
-.byte 'N','E','S',' ',$B0,$C4,$A0,':',0	; JP: NES ゲーム:
+.byte $B0,$C4,$A0,$FB,$FA,$F9,$AC,':',0	; JP: ゲームデザイン:
 credit_2:
 .byte $CA,$AC,$F3,$CD,0		; JP: おんがく
 
