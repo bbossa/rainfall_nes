@@ -321,10 +321,10 @@ wait_vblank2:
 .segment "CODE"
 
 gameovertext:
-	.byte $B0,$C4,$A0,$84,$BA,0	; JP: ゲームオーバー
+	.byte $B0,$C4,$A0,' ',$84,$BA,0	; JP: ゲーム オーバー
 
 leveltext:
-	.byte $8C,$92,$C4,$B3,0		; JP: ステージ
+	.byte $8C,$92,$C4,$B3,' ',0		; JP: ステージ (espace avant le numéro)
 
 pausetext:
 	.byte $C3,$C4,$B4,0		; JP: ポーズ
@@ -2500,7 +2500,7 @@ game_credit:
 credit_1:
 .byte $B0,$C4,$A0,$FB,$FA,$F9,$AC,':',0	; JP: ゲームデザイン:
 credit_2:
-.byte $CA,$AC,$F3,$CD,0		; JP: おんがく
+.byte $CA,$AC,$F3,$CD,':',0		; JP: おんがく:
 
 credit_BBO:
 .byte "Benjamin BOSSA",0
@@ -2601,7 +2601,7 @@ title_text_jp_bottom:
 .byte $E2,$E3,$E6,$E7,0		; 豪 bas | 雨 bas
 
 press_play_text:
-.byte $8C,$8F,$C4,$93,$BE,$8F,$AC,$F8,$CA,$D1,$D8,$DD,0	; JP: スタートボタンをおしてね
+.byte $8C,$8F,$C4,$93,$BE,$8F,$AC,' ',$F8,' ',$CA,$D1,$D8,$DD,0	; JP: スタートボタン を おしてね
 
 title_attributes:
 .byte %00000101,%00000101,%00000101,%00000101
