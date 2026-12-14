@@ -258,8 +258,12 @@ nmi:
 	inc frame
 	inc nmidone
 
-	; scroll X hardware pur: +1 px/frame
+	; scroll X hardware pur: +1 px toutes les 2 frames (30 px/s)
+	lda frame
+	and #1
+	bne @noscroll
 	inc sx1
+@noscroll:
 	bit PPU_STATUS
 	lda sx1
 	sta PPU_SCROLL
