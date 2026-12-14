@@ -54,10 +54,11 @@ bin/                    ; ROMs générées + symboles (dbg, map, labels)
 tools/                  ; scripts Python (génération/patch du CHR JP, previews)
 ```
 
-### Font japonaise
-- Les 31 caractères utilisés par le jeu sont mappés en `$80-$FB` depuis `font.chr`.
-- La liste complète hiragana + katakana (146 tiles, dakuten/handakuten composés) est en `$113-$1A4`.
-- Mapping symbole → tile : `tools/kana_full_map.json` (et `.inc` pour ca65).
+### Font japonaise (banque 0 du CHR, `src/rainfall_jp.chr`)
+- Police 8×8 directement en banque background : **hiragana à partir de $80**, **katakana à partir de $BB**, **ー = $5F**.
+- Kanji du logo 豪雨 (16×16) dans les trous : **豪 = $1B-$1E**, **雨 = $2B-$2E**.
+- Dakuten/handakuten (ゲ, バ, ジ…) et ッ/ポ absents en 8×8 : les textes utilisent les kana de base (ex: ゲーム→ケーム, ステージ→ステーシ) et les replis validés (を→espace, ん hiragana recréé en $7B).
+- Ancres de la table : ス=$C7, タ=$CA, ト=$CE, ン=$C9, し=$94, て=$EB, ね=$F0, お=$8D, か=$8E, オ=$A6, く=$90, ホ=$D8, ム=$DB, レ=$E4, ク=$A9, ケ=$AA, ハ=$D4, イ=$A3, サ=$AC, シ=$AD, テ=$CD, コ=$AB, ア=$A2.
 
 ## Traduction japonaise non officielle
 
