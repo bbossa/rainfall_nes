@@ -20,7 +20,8 @@ OAM_DMA    = $4014
 .segment "ZEROPAGE"
 frame:   .res 1
 nmidone: .res 1
-sx1:     .res 1     ; scroll bande haut (1 px/frame)
+sx1:     .res 1     ; scroll bande haut
+sxcnt:   .res 1     ; compteur pour 1 px / 3 frames
 sx2:     .res 1     ; scroll bande milieu (1 px/2f)
 sx3:     .res 1     ; scroll bande bas (1 px/4f)
 ntnum:   .res 1
@@ -126,6 +127,8 @@ reset:
 	sta sx2
 	sta sx3
 	sta frame
+	lda #2
+	sta sxcnt
 
 	; sprite 0 = hit split, caché derrière le BG, ligne 7 (split à ligne 8), X=0
 	lda #7
@@ -258,10 +261,11 @@ nmi:
 	inc frame
 	inc nmidone
 
-	; scroll X hardware pur: +1 px toutes les 4 frames (15 px/s)
-	lda frame
-	and #3
-	bne @noscroll
+	; scroll X hardware pur: +1 px toutes les 3 frames (20 px/s)
+	dec sxcnt
+	bpl @noscroll
+	lda #2
+	sta sxcnt
 	inc sx1
 @noscroll:
 	bit PPU_STATUS
