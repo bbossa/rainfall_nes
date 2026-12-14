@@ -20,11 +20,16 @@ OAM_DMA    = $4014
 .segment "ZEROPAGE"
 frame:   .res 1
 nmidone: .res 1
-scrollx: .res 1
+sx1:     .res 1     ; scroll bande haut (1 px/frame)
+sx2:     .res 1     ; scroll bande milieu (1 px/2f)
+sx3:     .res 1     ; scroll bande bas (1 px/4f)
 ntnum:   .res 1
-col:     .res 1
-k:       .res 1
-nthigh:  .res 1     ; high byte de l'adresse nametable cible ($20 ou $24)
+nthigh:  .res 1
+cnt3:    .res 1
+bandrow: .res 1
+bandptr: .res 2
+bandoff: .res 1
+addrlo:  .res 1
 
 .segment "OAM"
 oam: .res 256
@@ -41,8 +46,12 @@ palettes:
 	.byte $0F,$1C,$15,$30
 	.byte $0F,$18,$28,$30
 
-band: .byte $07,$04,$05,$06,$07,$02,$02,$02,$04,$05,$03,$06,$07,$02,$04,$07
-      .byte $02,$02,$04,$05,$06,$09,$06,$07,$02,$04,$07,$02,$02,$02,$04,$05
+band1: .byte $07,$04,$05,$06,$07,$02,$02,$02,$04,$05,$03,$06,$07,$02,$04,$07
+       .byte $02,$02,$04,$05,$06,$09,$06,$07,$02,$04,$07,$02,$02,$02,$04,$05
+band2: .byte $0D,$0E,$0A,$0B,$0C,$0D,$0A,$0F,$0C,$0D,$08,$0A,$0B,$0C,$0D,$0A
+       .byte $0F,$0C,$0D,$0A,$0D,$0E,$0A,$0B,$02,$0C,$0F,$0B,$0C,$0D,$0E,$0A
+band3: .byte $12,$13,$14,$10,$11,$12,$13,$10,$15,$12,$15,$12,$13,$14,$10,$11
+       .byte $12,$13,$10,$13,$10,$11,$12,$13,$16,$10,$13,$10,$15,$12,$13,$14
 
 reset:
 	sei
@@ -96,7 +105,15 @@ reset:
 	dey
 	bne @clrnt
 
-	; remplir lignes 0-2 des 2 nametables avec band
+	; attribute tables des 2 nametables: lignes 0-1 pal0, 2-3 pal1, 4-5 pal2
+	jsr write_attr
+	lda #1
+	sta ntnum
+	jsr write_attr
+	lda #0
+	sta ntnum
+
+	; remplir les 6 lignes du haut des 2 nametables
 	jsr fill_nt
 	lda #1
 	sta ntnum
@@ -105,13 +122,22 @@ reset:
 	sta ntnum
 
 	lda #0
-	sta scrollx
-	sta col
-	sta k
+	sta sx1
+	sta sx2
+	sta sx3
 	sta frame
 
-	; tous les sprites offscreen (Y=255)
-	ldx #0
+	; sprite 0 = hit split, caché derrière le BG, ligne 7 (split à ligne 8), X=0
+	lda #7
+	sta oam
+	lda #2
+	sta oam+1
+	lda #%00100000    ; derrière le BG -> invisible
+	sta oam+2
+	lda #0
+	sta oam+3
+	; autres sprites offscreen (Y=255)
+	ldx #4
 @oam: lda #255
 	sta oam,x
 	inx
@@ -129,7 +155,34 @@ mainloop:
 	beq @wv
 	jmp mainloop
 
-; remplit lignes 0-2 de la nametable ntnum ($2000 ou $2400) avec band
+; attribute table: lignes 0-1 pal0 (clair), 2-3 pal1, 4-5 pal2 -> visualise les bandes
+write_attr:
+	lda ntnum
+	beq @a0
+	lda #$27
+	bne @ah
+@a0: lda #$23
+@ah: sta PPU_ADDR
+	lda #$C0
+	sta PPU_ADDR
+	ldx #0
+@aw:
+	cpx #8
+	bcs @a1
+	lda #%00000000
+	jmp @ad
+@a1: cpx #16
+	bcs @a2
+	lda #%01010101
+	jmp @ad
+@a2: lda #%10101010
+@ad: sta PPU_DATA
+	inx
+	cpx #64
+	bne @aw
+	rts
+
+; remplit lignes 0-5 de la nametable ntnum ($2000 ou $2400)
 fill_nt:
 	lda ntnum
 	beq @f0
@@ -137,89 +190,62 @@ fill_nt:
 	bne @fh
 @f0: lda #$20
 @fh: sta nthigh
-	; ligne 0
 	lda nthigh
 	sta PPU_ADDR
 	lda #0
 	sta PPU_ADDR
+	; 3 lignes (0,1,2): band1, band2, band3 — comme le jeu original
 	ldx #0
-@l0: lda band,x
-	sta PPU_DATA
+@l: cpx #32
+	bcs @b2
+	lda band1,x
+	jmp @w
+@b2: cpx #64
+	bcs @b3
+	lda band2-32,x
+	jmp @w
+@b3: lda band3-64,x
+@w: sta PPU_DATA
 	inx
-	cpx #32
-	bne @l0
-	; ligne 1
-	lda nthigh
-	sta PPU_ADDR
-	lda #32
-	sta PPU_ADDR
-	ldx #0
-@l1: lda band,x
-	sta PPU_DATA
-	inx
-	cpx #32
-	bne @l1
-	; ligne 2
-	lda nthigh
-	sta PPU_ADDR
-	lda #64
-	sta PPU_ADDR
-	ldx #0
-@l2: lda band,x
-	sta PPU_DATA
-	inx
-	cpx #32
-	bne @l2
+	cpx #96
+	bne @l
 	rts
 
-; écrit une colonne (3 tuiles) dans la nametable CIBLE (opposée à ntnum)
-write_col:
-	bit PPU_STATUS
-	lda ntnum
-	beq @wc1
-	lda #$24
-	bne @wc
-@wc1: lda #$20
-@wc: sta nthigh
-	; ligne 0: nthigh:col
-	lda nthigh
-	sta PPU_ADDR
-	lda col
-	sta PPU_ADDR
-	ldy k
-	lda band,y
-	sta PPU_DATA
-	; ligne 1: nthigh:(col+32)
-	lda nthigh
-	sta PPU_ADDR
-	lda col
+; macro: réécrit une bande avec rotation d'index
+; usage: DRAW_BAND row, band_label, offset_var
+.macro DRAW_BAND row, band, off
+	lda #row
+	sta bandrow
+	lda #<band
+	sta bandptr
+	lda #>band
+	sta bandptr+1
+	lda off
+	sta bandoff
+	jsr tick_band
+.endmacro
+
+; tick_band: écrit UNE tuile (la colonne entrante à droite, col 31)
+; à $2000 + bandrow*32 + 31, avec rotation d'index.
+; Le déplacement visuel est fait par PPUSCROLL X (hardware).
+; entrée: bandrow (0,1,2), bandptr (16-bit), bandoff
+tick_band:
+	lda bandrow
+	asl
+	asl
+	asl
+	asl
+	asl            ; bandrow * 32
 	clc
-	adc #32
+	adc #31
+	sta addrlo
+	lda #$20
 	sta PPU_ADDR
-	ldy k
-	lda band,y
+	lda addrlo
+	sta PPU_ADDR
+	ldy bandoff
+	lda (bandptr),y
 	sta PPU_DATA
-	; ligne 2: nthigh:(col+64)
-	lda nthigh
-	sta PPU_ADDR
-	lda col
-	clc
-	adc #64
-	sta PPU_ADDR
-	ldy k
-	lda band,y
-	sta PPU_DATA
-	inc k
-	lda k
-	and #31
-	sta k
-	inc col
-	lda col
-	cmp #32
-	bne @cok
-	lda #0
-	sta col
-@cok:
 	rts
 
 nmi:
@@ -232,15 +258,19 @@ nmi:
 	inc frame
 	inc nmidone
 
-	inc scrollx
-
+	; scroll X hardware pur: +1 px/frame
+	inc sx1
 	bit PPU_STATUS
-	lda scrollx
-	sta PPU_SCROLL   ; X
+	lda sx1
+	sta PPU_SCROLL
 	lda #0
-	sta PPU_SCROLL   ; Y
+	sta PPU_SCROLL
 	lda #%10000000
 	sta PPU_CTRL
+
+	; sprite 0 remis en place pour le prochain hit
+	lda #7
+	sta oam
 
 	lda #0
 	sta $2003
