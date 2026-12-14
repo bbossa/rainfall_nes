@@ -321,13 +321,13 @@ wait_vblank2:
 .segment "CODE"
 
 gameovertext:
-	.byte $B0,$C4,$A0,' ',$84,$BA,0	; JP: ゲーム オーバー
+	.byte $AA,$5F,$DB,' ',$A6,$5F,$D4,$5F,0	; JP: ケーム オーハー (dakuten absents en 8x8: ゲ→ケ, バ→ハ)
 
 leveltext:
-	.byte $8C,$92,$C4,$B3,' ',0		; JP: ステージ (espace avant le numéro)
+	.byte $C7,$CD,$5F,$AD,' ',0		; JP: ステーシ (ジ→シ, dakuten absent en 8x8)
 
 pausetext:
-	.byte $C3,$C4,$B4,0		; JP: ポーズ
+	.byte $D8,$5F,$C7,0		; JP: ホース (ポ→ホ, ズ→ス, absents en 8x8)
 
 .proc nmi
 	; save registers (to prevent corruption)
@@ -410,8 +410,8 @@ loop:
 	lda #%00001000 ; does the game over message need to be displayed?
 	bit update
 	beq @skipgameover
-		vram_set_address (NAME_TABLE_0_ADDRESS + 14 * 32 + 13)
-		assign_16i text_address, gameovertext 
+		vram_set_address (NAME_TABLE_0_ADDRESS + 14 * 32 + 12)
+		assign_16i text_address, gameovertext
 		jsr write_text
 		lda #%11110111 ; reset game over message update flag
 		and update
@@ -429,8 +429,8 @@ loop:
 lda #%00100000 ; does the level message need to be displayed?
 	bit update
 	beq @skipdisplaylevel
-		vram_set_address (NAME_TABLE_0_ADDRESS + 14 * 32 + 14)
-		assign_16i text_address, leveltext 
+		vram_set_address (NAME_TABLE_0_ADDRESS + 14 * 32 + 12)
+		assign_16i text_address, leveltext
 		jsr write_text
 		lda level ; transform each decimal digit of the level
 		jsr dec99_to_bytes
@@ -451,7 +451,7 @@ lda #%00100000 ; does the level message need to be displayed?
 	lda #%01000000 ; does the level message need to be removed?
 	bit update
 	beq @skipremovedisplaylevel
-		vram_set_address (NAME_TABLE_0_ADDRESS + 14 * 32 + 14)
+		vram_set_address (NAME_TABLE_0_ADDRESS + 14 * 32 + 12)
 		ldx #0
 		lda #0
 		:
@@ -2494,13 +2494,13 @@ clear_oam:
 .segment "CODE"
 
 title_credit:
-.byte $87,$A9,$B3,$C5,$93,0	; JP: クレジット
+.byte $A9,$E4,$AD,$CE,0	; JP: クレシト (ッ et ジ→シ, absents en 8x8)
 game_credit:
-.byte $E0,$E1,$E4,$E5,0	; JP: 豪雨 (haut)
+.byte $1B,$1C,$2B,$2C,0	; JP: 豪雨 (haut) - kanji tiles $1B-$1E/$2B-$2E
 credit_1:
-.byte $B0,$C4,$A0,$FB,$FA,$F9,$AC,':',0	; JP: ゲームデザイン:
+.byte $AA,$5F,$DB,$CD,$AC,$A3,$C9,':',0	; JP: ケームテサイン: (ゲ→ケ, デ→テ, ザ→サ)
 credit_2:
-.byte $CA,$AC,$F3,$CD,':',0		; JP: おんがく:
+.byte $8D,$7B,$8E,$90,':',0		; JP: おんかく: (が→か dakuten absent; ん hiragana recréé en $7B)
 
 credit_BBO:
 .byte "Benjamin BOSSA",0
@@ -2596,12 +2596,12 @@ paddr: .res 2 ; 16-bit address pointer
 
 .segment "CODE"
 title_text_jp_top:
-.byte $E0,$E1,$E4,$E5,0		; 豪 haut | 雨 haut
+.byte $1B,$1C,$2B,$2C,0		; JP title top row: 豪 top-left,top-right | 雨 top-left,top-right
 title_text_jp_bottom:
-.byte $E2,$E3,$E6,$E7,0		; 豪 bas | 雨 bas
+.byte $1D,$1E,$2D,$2E,0		; JP title bottom row: 豪 bottom-left,bottom-right | 雨 bottom-left,bottom-right
 
 press_play_text:
-.byte $8C,$8F,$C4,$93,$BE,$8F,$AC,' ',$F8,' ',$CA,$D1,$D8,$DD,0	; JP: スタートボタン を おしてね
+.byte $C7,$CA,$5F,$CE,$D8,$CA,$C9,' ',$8D,$94,$EB,$F0,0	; JP: スタートホタン おしてね (ボ→ホ, を absent -> espace)
 
 title_attributes:
 .byte %00000101,%00000101,%00000101,%00000101
@@ -2631,8 +2631,8 @@ title_attributes:
 	jmp @title_loop2
 @title_done:
 
-	; Write our press play text
-	vram_set_address (NAME_TABLE_0_ADDRESS + 20 * 32 + 10)		; Set VRAM position
+	; Write our press play text (14-char text centered on 32 cols -> col 9)
+	vram_set_address (NAME_TABLE_0_ADDRESS + 20 * 32 + 9)		; Set VRAM position (row 20, col 9)
 	assign_16i text_address, press_play_text					; Assign 16 bit adress
 	jsr write_text												; Write text at specified position
 
@@ -2719,10 +2719,10 @@ game_cloud_3:
 	.byte $12,$13,$10,$13,$10,$11,$12,$13,$16,$10,$13,$10,$15,$12,$13,$14
 
 game_screen_scoreline:
-	.byte $00,$8C,$89,$80,$00,$00,$21,"0","0","0","0","0","0",$00,$00,$00
+	.byte $00,$C7,$AB,$A2,$00,$00,$21,"0","0","0","0","0","0",$00,$00,$00	; スコア
 	.byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,"0",$22,$18,$00,$00
 game_screen_highscore:
-	.byte $00,$9E,$C5,$87,$8C,$00,$21,"0","0","0","0","0","0",$00,$00,$00
+	.byte $00,$D4,$A3,$C7,$AB,$A2,$21,"0","0","0","0","0","0",$00,$00,$00,$00	; ハイスコア
 	.byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
 ;**
