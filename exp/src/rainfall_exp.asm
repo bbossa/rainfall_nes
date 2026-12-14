@@ -258,9 +258,9 @@ nmi:
 	inc frame
 	inc nmidone
 
-	; scroll X hardware pur: +1 px toutes les 2 frames (30 px/s)
+	; scroll X hardware pur: +1 px toutes les 4 frames (15 px/s)
 	lda frame
-	and #1
+	and #3
 	bne @noscroll
 	inc sx1
 @noscroll:
