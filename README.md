@@ -4,7 +4,7 @@
 
 Tu contrôles un **nuage** qui se déplace horizontalement et doit **attraper les gouttes d'eau** qui tombent :
 
-- **+1 point** par goutte attrapée (le nombre de points peut augmenter avec le niveau de stage)
+- **+n point** par goutte attrapée (le nombre de points augmente avec le niveau de stage, n= niveau du stage)
 - goutte manquée = **-1 vie**
 - **cœur** (bonus) : +1 vie (jusqu'à un maximum), aucune pénalité si manqué
 - **éclair** (bonus) : stocké, puis activé avec **A** — fait disparaître tous les sprites sauf le nuage (utile pour se sortir d'une situation difficile)
