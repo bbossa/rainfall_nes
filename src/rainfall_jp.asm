@@ -321,13 +321,13 @@ wait_vblank2:
 .segment "CODE"
 
 gameovertext:
-	.byte $AA,$5F,$DB,' ',$A6,$5F,$D4,$5F,0	; JP: ケーム オーハー (dakuten absents en 8x8: ゲ→ケ, バ→ハ)
+	.byte $28,$F4,$C3,' ',$A7,$F4,$27,$F4,0	; JP: ゲーム オーバー (ゲ=$28, ム=$C3, オ=$A7, バ=$27, ー=$F4)
 
 leveltext:
-	.byte $C7,$CD,$5F,$AD,' ',0		; JP: ステーシ (ジ→シ, dakuten absent en 8x8)
+	.byte $AF,$B5,$F4,$1F,' ',0		; JP: ステージ (ス=$AF, テ=$B5, ー=$F4, ジ=$1F)
 
 pausetext:
-	.byte $D8,$5F,$C7,0		; JP: ホース (ポ→ホ, ズ→ス, absents en 8x8)
+	.byte $26,$F4,$3B,0		; JP: ポーズ (ポ=$26, ズ=$3B, ー=$F4)
 
 .proc nmi
 	; save registers (to prevent corruption)
@@ -2494,13 +2494,13 @@ clear_oam:
 .segment "CODE"
 
 title_credit:
-.byte $A9,$E4,$AD,$CE,0	; JP: クレシト (ッ et ジ→シ, absents en 8x8)
+.byte $AA,$CC,$1F,$B4,$B6,0	; JP: クレジット (ク=$AA, レ=$CC, ジ=$1F, ッ=$B4, ト=$B6)
 game_credit:
 .byte $1B,$1C,$2B,$2C,0	; JP: 豪雨 (haut) - kanji tiles $1B-$1E/$2B-$2E
 credit_1:
-.byte $AA,$5F,$DB,$CD,$AC,$A3,$C9,':',0	; JP: ケームテサイン: (ゲ→ケ, デ→テ, ザ→サ)
+.byte $28,$F4,$C3,$3C,$3D,$9B,$CF,':',0	; JP: ゲームデザイン: (ゲ=$28, ム=$C3, デ=$3C, ザ=$3D, イ=$9B, ン=$CF, ー=$F4)
 credit_2:
-.byte $8D,$7B,$8E,$90,':',0		; JP: おんかく: (が→か dakuten absent; ん hiragana recréé en $7B)
+.byte $8E,$ED,$2A,$91,':',0		; JP: おんがく: (お=$8E, ん=$ED, が=$2A, く=$91)
 
 credit_BBO:
 .byte "Benjamin BOSSA",0
@@ -2601,7 +2601,7 @@ title_text_jp_bottom:
 .byte $1D,$1E,$2D,$2E,0		; JP title bottom row: 豪 bottom-left,bottom-right | 雨 bottom-left,bottom-right
 
 press_play_text:
-.byte $C7,$CA,$5F,$CE,$D8,$CA,$C9,' ',$8D,$94,$EB,$F0,0	; JP: スタートホタン おしてね (ボ→ホ, を absent -> espace)
+.byte $AF,$B2,$F4,$B6,$3E,$B2,$CF,$80,$8E,$95,$D3,$EC,0	; JP: スタートボタンをおしてね (ス=$AF, タ=$B2, ー=$F4, ト=$B6, ボ=$3E, ン=$CF, を=$80, お=$8E, し=$95, て=$D3, ね=$EC)
 
 title_attributes:
 .byte %00000101,%00000101,%00000101,%00000101
@@ -2719,10 +2719,10 @@ game_cloud_3:
 	.byte $12,$13,$10,$13,$10,$11,$12,$13,$16,$10,$13,$10,$15,$12,$13,$14
 
 game_screen_scoreline:
-	.byte $00,$C7,$AB,$A2,$00,$00,$21,"0","0","0","0","0","0",$00,$00,$00	; スコア
+	.byte $00,$AF,$AC,$A3,$00,$00,$21,"0","0","0","0","0","0",$00,$00,$00	; スコア (ス=$AF,コ=$AC,ア=$A3)
 	.byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,"0",$22,$18,$00,$00
 game_screen_highscore:
-	.byte $00,$D4,$A3,$C7,$AB,$A2,$21,"0","0","0","0","0","0",$00,$00,$00,$00	; ハイスコア
+	.byte $00,$BC,$A4,$AF,$AC,$A3,$21,"0","0","0","0","0","0",$00,$00,$00,$00	; ハイスコア (ハ=$BC,イ=$A4,ス=$AF,コ=$AC,ア=$A3)
 	.byte $00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
 
 ;**
