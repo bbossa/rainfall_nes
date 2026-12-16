@@ -2507,7 +2507,7 @@ credit_BBO:
 credit_TPO:
 .byte "Thomas PONS",0
 credit_3:
-.byte $8A,$8B,$2A,$D4,$8C,' ',':',0	; JP: ありがとう: (espace=$20)
+.byte $8A,$8B,$2A,$D4,$8C,':',0	; JP: ありがとう:
 credit_SAT:
 .byte "Satoru",$2F,"net",0	; '.' = $2F, espace = $20
 
