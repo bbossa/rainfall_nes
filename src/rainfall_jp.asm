@@ -321,10 +321,10 @@ wait_vblank2:
 .segment "CODE"
 
 gameovertext:
-	.byte $28,$F4,$C3,' ',$A7,$F4,$27,$F4,0	; JP: ゲーム オーバー (ゲ=$28, ム=$C3, オ=$A7, バ=$27, ー=$F4)
+	.byte $28,$F4,$C3,' ',$A7,$F4,$27,$F4,0	; JP: ゲーム オーバー (espace=$20, point=$2F)
 
 leveltext:
-	.byte $AF,$B5,$F4,$1F,' ',0		; JP: ステージ (ス=$AF, テ=$B5, ー=$F4, ジ=$1F)
+	.byte $AF,$B5,$F4,$1F,' ',0		; JP: ステージ (espace=$20)
 
 pausetext:
 	.byte $26,$F4,$3B,0		; JP: ポーズ (ポ=$26, ズ=$3B, ー=$F4)
@@ -2507,9 +2507,9 @@ credit_BBO:
 credit_TPO:
 .byte "Thomas PONS",0
 credit_3:
-.byte $8A,$8B,$2A,$D4,$8C,' ',':',0	; JP: ありがとう: (あ=$8A,り=$8B,が=$2A,と=$D4,う=$8C)
+.byte $8A,$8B,$2A,$D4,$8C,' ',':',0	; JP: ありがとう: (espace=$20)
 credit_SAT:
-.byte "satoru.net",0
+.byte "Satoru",$2F,"net",0	; '.' = $2F, espace = $20
 
 ;**
 ; Each byte define a meta-tile composed of 4tiles :
@@ -2527,6 +2527,9 @@ credit_attributes:
 name_attributes_1:
 .byte %00000000,%00000000,%00000000,%01000100
 .byte %01010101,%01010101,%01010101,%01010101
+
+name_attributes_2:
+.byte %00000000,%00000000,%00000000,%01010100,%01010100,%01010100,%01010100,%01010100
 
 
 .proc display_credit
@@ -2566,7 +2569,7 @@ vram_set_address (NAME_TABLE_0_ADDRESS + 9 * 32 + 14)
 	assign_16i text_address, credit_3
 	jsr write_text
 
-	vram_set_address (NAME_TABLE_0_ADDRESS + 22 * 32 + 16)
+	vram_set_address (NAME_TABLE_0_ADDRESS + 22 * 32 + 14)
 	assign_16i text_address, credit_SAT
 	jsr write_text
 
@@ -2593,6 +2596,18 @@ loop2:
 	iny															; Increment Y
 	cpy #8														; Compare with 8
 	bne loop2
+
+	; Attributs ligne 22 (Satoru.net en bleu comme les autres noms)
+	vram_set_address (ATTRIBUTE_TABLE_0_ADDRESS	+ 40)
+	assign_16i paddr, name_attributes_2
+
+	ldy #0
+loop3:
+	lda (paddr),y
+	sta PPU_VRAM_IO
+	iny
+	cpy #8
+	bne loop3
 
 	jsr ppu_update ; Wait until the screen has been drawn
 
