@@ -2506,6 +2506,10 @@ credit_BBO:
 .byte "Benjamin BOSSA",0
 credit_TPO:
 .byte "Thomas PONS",0
+credit_3:
+.byte $8A,$8B,$2A,$D4,$8C,' ',':',0	; JP: ありがとう: (あ=$8A,り=$8B,が=$2A,と=$D4,う=$8C)
+credit_SAT:
+.byte "satoru.net",0
 
 ;**
 ; Each byte define a meta-tile composed of 4tiles :
@@ -2556,6 +2560,14 @@ vram_set_address (NAME_TABLE_0_ADDRESS + 9 * 32 + 14)
 
 	vram_set_address (NAME_TABLE_0_ADDRESS + 19 * 32 + 14)
 	assign_16i text_address, credit_TPO
+	jsr write_text
+
+	vram_set_address (NAME_TABLE_0_ADDRESS + 22 * 32 + 4)
+	assign_16i text_address, credit_3
+	jsr write_text
+
+	vram_set_address (NAME_TABLE_0_ADDRESS + 22 * 32 + 16)
+	assign_16i text_address, credit_SAT
 	jsr write_text
 
 	; Set the title text to use the 2nd palette entries - 8 adress
