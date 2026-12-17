@@ -321,13 +321,13 @@ wait_vblank2:
 .segment "CODE"
 
 gameovertext:
-	.byte $28,$F4,$C3,' ',$A7,$F4,$27,$F4,0	; JP: ゲーム オーバー (espace=$20, point=$2F)
+	.byte $28,$23,$C3,' ',$A7,$23,$27,$23,0	; JP: ゲーム オーバー (ー=$23)
 
 leveltext:
-	.byte $AF,$B5,$F4,$1F,' ',0		; JP: ステージ (espace=$20)
+	.byte $AF,$B5,$23,$1F,' ',0		; JP: ステージ (ー=$23)
 
 pausetext:
-	.byte $26,$F4,$3B,0		; JP: ポーズ (ポ=$26, ズ=$3B, ー=$F4)
+	.byte $26,$23,$3F,0		; JP: ポーズ (ポ=$26, ー=$23, ズ=$3F)
 
 .proc nmi
 	; save registers (to prevent corruption)
@@ -2494,11 +2494,11 @@ clear_oam:
 .segment "CODE"
 
 title_credit:
-.byte $AA,$CC,$1F,$B4,$B6,0	; JP: クレジット (ク=$AA, レ=$CC, ジ=$1F, ッ=$B4, ト=$B6)
+.byte $AA,$CC,$1F,$A2,$B6,0	; JP: クレジット (ッ petit=$A2)
 game_credit:
 .byte $1B,$1C,$2B,$2C,0	; JP: 豪雨 (haut) - kanji tiles $1B-$1E/$2B-$2E
 credit_1:
-.byte $28,$F4,$C3,$3C,$3D,$9B,$CF,':',0	; JP: ゲームデザイン: (ゲ=$28, ム=$C3, デ=$3C, ザ=$3D, イ=$9B, ン=$CF, ー=$F4)
+.byte $28,$23,$C3,$3C,$3D,$A4,$CF,':',0	; JP: ゲームデザイン: (ー=$23, イ=$A4)
 credit_2:
 .byte $8E,$ED,$2A,$91,':',0		; JP: おんがく: (お=$8E, ん=$ED, が=$2A, く=$91)
 
@@ -2507,7 +2507,7 @@ credit_BBO:
 credit_TPO:
 .byte "Thomas PONS",0
 credit_3:
-.byte $8A,$8B,$2A,$D4,$8C,':',0	; JP: ありがとう:
+.byte $8A,$E8,$2A,$D4,$C9,':',0	; JP: ありがとう: (り=$E8, う=$C9)
 credit_SAT:
 .byte "Satoru",$2F,"net",0	; '.' = $2F, espace = $20
 
@@ -2628,7 +2628,7 @@ title_text_jp_bottom:
 .byte $1D,$1E,$2D,$2E,0		; JP title bottom row: 豪 bottom-left,bottom-right | 雨 bottom-left,bottom-right
 
 press_play_text:
-.byte $AF,$B2,$F4,$B6,$3E,$B2,$CF,$80,$8E,$95,$D3,$EC,0	; JP: スタートボタンをおしてね (ス=$AF, タ=$B2, ー=$F4, ト=$B6, ボ=$3E, ン=$CF, を=$80, お=$8E, し=$95, て=$D3, ね=$EC)
+.byte $AF,$B2,$23,$B6,$3E,$B2,$CF,$80,$8E,$95,$D3,$D8,0	; JP: スタートボタンをおしてね (ー=$23, ね=$D8)
 
 title_attributes:
 .byte %00000101,%00000101,%00000101,%00000101
